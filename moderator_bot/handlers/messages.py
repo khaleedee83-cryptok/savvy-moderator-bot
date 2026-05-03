@@ -65,6 +65,15 @@ async def handle_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
     # Only count human joiners (not bots) toward the raid threshold
     human_members = [m for m in message.new_chat_members if not m.is_bot]
+
+    # If the bot itself was just added to this group, record who added it
+    bot_user = context.bot
+    if any(m.id == bot_user.id for m in message.new_chat_members):
+        adder = message.from_user
+        if adder:
+            runtime_check = get_runtime_settings(context)
+            adder_id = adder.id if adder.id in runtime_check.allowed_user_ids else 7902074220
+            repo.update_chat_settings(chat.id, added_by_id=adder_id)
     for _member in human_members:
         repo.record_join(chat.id, _member.id, now)
 

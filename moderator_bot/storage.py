@@ -87,6 +87,8 @@ class ChatSettings:
     mute_escalation: bool
     # NEW: custom welcome message ("{name}" and "{chat}" are placeholders)
     welcome_message: str
+    # ID of the allowed user who added the bot to this group (None if unknown)
+    added_by_id: int | None
 
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "ChatSettings":
@@ -118,6 +120,7 @@ class ChatSettings:
             warn_expiry_days=row["warn_expiry_days"],
             mute_escalation=bool(row["mute_escalation"]),
             welcome_message=row["welcome_message"] or "",
+            added_by_id=row["added_by_id"] if row["added_by_id"] is not None else None,
         )
 
 
@@ -352,6 +355,7 @@ class Repository:
             self._ensure_column(conn, "chat_settings", "warn_expiry_days", "INTEGER NOT NULL DEFAULT 0")
             self._ensure_column(conn, "chat_settings", "mute_escalation", "INTEGER NOT NULL DEFAULT 1")
             self._ensure_column(conn, "chat_settings", "welcome_message", "TEXT NOT NULL DEFAULT ''")
+            self._ensure_column(conn, "chat_settings", "added_by_id", "INTEGER")
 
             self._ensure_column(conn, "members", "shadowbanned", "INTEGER NOT NULL DEFAULT 0")
             self._ensure_column(conn, "members", "last_message_at", "TEXT")

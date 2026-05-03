@@ -94,6 +94,7 @@ async def ensure_admin(update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     Returns True if the caller is a group admin; replies with an error and returns False otherwise.
     """
     from telegram import Update  # local import to avoid a circular dep at module load
+    from telegram.constants import ParseMode
     chat = update.effective_chat
     user = update.effective_user
     message = update.effective_message
@@ -104,7 +105,16 @@ async def ensure_admin(update, context: ContextTypes.DEFAULT_TYPE) -> bool:
         return False
     if await is_admin(context, chat.id, user.id):
         return True
-    await message.reply_text("Admins only.")
+
+    # Determine whose profile link to show: the allowed user who added the bot,
+    # or fall back to 7902074220 if unknown.
+    repo = get_repo(context)
+    settings = repo.get_chat_settings(chat.id)
+    contact_id = settings.added_by_id if settings.added_by_id else 7902074220
+    await message.reply_text(
+        f'IM_SAVVY only. <a href="tg://user?id={contact_id}">DM to get one</a>.',
+        parse_mode=ParseMode.HTML,
+    )
     return False
 
 
